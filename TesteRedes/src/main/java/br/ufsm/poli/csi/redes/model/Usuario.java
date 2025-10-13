@@ -10,6 +10,14 @@ public class Usuario {
     private StatusUsuario status;
     private InetAddress endereco;
 
+    public Usuario(){}
+
+    public Usuario(String nome, StatusUsuario status, InetAddress endereco){
+        this.nome = nome;
+        this.status = status;
+        this.endereco = endereco;
+    }
+
     public String getNome() {
         return nome;
     }

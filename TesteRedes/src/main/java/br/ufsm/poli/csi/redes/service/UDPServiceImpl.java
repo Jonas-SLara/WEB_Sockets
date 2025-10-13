@@ -65,10 +65,12 @@ public class UDPServiceImpl implements UDPService {
         }
     }
 
+
     @Override
     public void enviarMensagem(String mensagem, Usuario destinatario, boolean chatGeral) {
 
         try {
+            // cria um objeto mensagem e converte em uma string json e depois em um buffer de bytes
             ObjectMapper mapper = new ObjectMapper();
             Mensagem msg = new Mensagem();
             msg.setTipoMensagem(chatGeral ? TipoMensagem.msg_grupo : TipoMensagem.msg_individual);
@@ -79,6 +81,7 @@ public class UDPServiceImpl implements UDPService {
             String json = mapper.writeValueAsString(msg);
             byte[] dados = json.getBytes();
 
+            //envia dados para todos na rede
             if (chatGeral) {
                 for (int i = 1; i < 255; i++) {
                     try {
@@ -91,7 +94,9 @@ public class UDPServiceImpl implements UDPService {
                         // Ignora erros de IP
                     }
                 }
-            } else {
+            } 
+            //envia os dados do pacote para o ip do destinatario
+            else {
                 DatagramPacket pacote = new DatagramPacket(dados, dados.length, destinatario.getEndereco(), 8080);
                 DatagramSocket socket = new DatagramSocket();
                 socket.send(pacote);
@@ -101,22 +106,18 @@ public class UDPServiceImpl implements UDPService {
         } catch (Exception e) {
             e.printStackTrace();
         }
-
     }
-
 
     @Override
     public void usuarioAlterado(Usuario usuario) {
         this.usuario = usuario;
     }
 
-
     @Override
     public void addListenerMensagem(UDPServiceMensagemListener listener) {
         this.mensagemListener = listener;
     }
-
-    ;
+    
     @Override
     public void addListenerUsuario(UDPServiceUsuarioListener listener) {
         this.usuarioListener = listener;
